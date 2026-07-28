@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>سايبر سمارت</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#090c10;
+    --bg-2:#0d1117;
+    --surface:#131922;
+    --surface-2:#182030;
+    --border:#232c3a;
+    --border-soft:#1a2230;
+    --text:#e7ecf3;
+    --text-dim:#8b96a8;
+    --text-faint:#5b6577;
+    --blue:#3d8bff;
+    --blue-2:#7db2ff;
+    --blue-glow: rgba(61,139,255,.35);
+    --green:#2fd889;
+    --danger:#ff5d6c;
+    --radius:16px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 15% -10%, rgba(61,139,255,.10), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(61,139,255,.06), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Tajawal', sans-serif;
+    min-height:100%;
+    padding:28px 16px 60px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:760px; margin:0 auto;}
+
+  /* Header */
+  header{
+    display:flex; flex-direction:column; align-items:center; text-align:center;
+    gap:10px; margin-bottom:34px;
+    animation: fadeDown .6s ease both;
+  }
+  .logo-row{ display:flex; align-items:center; gap:12px; }
+  .logo-icon{
+    width:46px; height:46px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    border-radius:12px;
+    background:linear-gradient(155deg, var(--surface-2), var(--surface));
+    border:1px solid var(--border);
+    box-shadow: 0 0 0 1px rgba(61,139,255,.08) inset, 0 8px 24px -8px rgba(61,139,255,.4);
+  }
+  .logo-icon svg{ width:26px; height:26px; }
+  h1{
+    font-size:clamp(28px, 6vw, 40px);
+    font-weight:900;
+    letter-spacing:.5px;
+    background:linear-gradient(90deg, #ffffff 10%, var(--blue-2) 60%, var(--blue) 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .tagline{ color:var(--text-dim); font-size:14px; font-weight:500; }
+
+  /* Sync card */
+  .calc-shell{
+    position:relative;
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    gap:14px;
+    align-items:stretch;
+    animation: fadeUp .6s .05s ease both;
+  }
+  @media (max-width:560px){
+    .calc-shell{ grid-template-columns:1fr; }
+    .sync-node{ transform:rotate(90deg); margin:2px auto; }
+  }
+  .field{
+    background:linear-gradient(180deg, var(--surface), var(--surface-2) 180%);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:20px 18px;
+    position:relative;
+    overflow:hidden;
+    transition: border-color .25s ease, box-shadow .25s ease, transform .2s ease;
+  }
+  .field::before{
+    content:"";
+    position:absolute; inset:0;
+    background:linear-gradient(120deg, transparent 30%, rgba(61,139,255,.06) 50%, transparent 70%);
+    opacity:0; transition:opacity .4s ease;
+    pointer-events:none;
+  }
+  .field.active{
+    border-color: rgba(61,139,255,.55);
+    box-shadow: 0 0 0 1px var(--blue-glow), 0 12px 28px -14px rgba(61,139,255,.55);
+  }
+  .field.active::before{ opacity:1; }
+  .field label{
+    display:flex; align-items:center; gap:8px;
+    font-size:13px; font-weight:700; color:var(--text-dim);
+    margin-bottom:12px; letter-spacing:.3px;
+  }
+  .field label .dot{ width:6px; height:6px; border-radius:50%; background:var(--blue); box-shadow:0 0 8px var(--blue); }
+  .input-row{ display:flex; align-items:baseline; gap:8px; }
+  .field input{
+    width:100%;
+    background:transparent;
+    border:none;
+    outline:none;
+    color:var(--text);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:clamp(26px, 6vw, 34px);
+    font-weight:600;
+    letter-spacing:.5px;
+    caret-color:var(--blue);
+  }
+  .field input::placeholder{ color:var(--text-faint); font-weight:400; }
+  .unit{ font-size:14px; color:var(--text-faint); font-weight:600; white-space:nowrap; }
+
+  .sync-node{
+    display:flex; align-items:center; justify-content:center;
+    width:44px; height:44px; align-self:center;
+    border-radius:50%;
+    background:var(--surface);
+    border:1px solid var(--border);
+    flex-shrink:0;
+  }
+  .sync-node svg{ width:20px; height:20px; color:var(--blue); transition:transform .3s ease; }
+  .sync-node.spin svg{ animation: spin .5s ease; }
+
+  /* Pretty result */
+  .result-banner{
+    margin-top:18px;
+    border-radius:var(--radius);
+    border:1px dashed var(--border);
+    background:rgba(61,139,255,.04);
+    padding:16px 18px;
+    text-align:center;
+    color:var(--text-dim);
+    font-size:15px;
+    min-height:54px;
+    display:flex; align-items:center; justify-content:center;
+    animation: fadeUp .6s .1s ease both;
+    transition: all .2s ease;
+  }
+  .result-banner b{ color:var(--blue-2); font-weight:700; margin-inline:4px; }
+  .result-banner.table-tag::after{
+    content:"قيمة ثابتة";
+    font-size:11px;
+    color:var(--green);
+    border:1px solid rgba(47,216,137,.35);
+    background:rgba(47,216,137,.08);
+    padding:2px 8px;
+    border-radius:20px;
+    margin-inline-start:10px;
+  }
+
+  /* Buttons row */
+  .actions{
+    display:flex; gap:10px; margin-top:18px;
+    animation: fadeUp .6s .15s ease both;
+  }
+  .btn{
+    flex:1;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    padding:13px 14px;
+    border-radius:12px;
+    border:1px solid var(--border);
+    background:var(--surface);
+    color:var(--text);
+    font-family:inherit; font-size:14px; font-weight:700;
+    cursor:pointer;
+    transition: all .18s ease;
+  }
+  .btn svg{ width:16px; height:16px; }
+  .btn:hover{ border-color:var(--blue); background:var(--surface-2); transform:translateY(-1px); }
+  .btn:active{ transform:translateY(0); }
+  .btn.primary{ background:linear-gradient(135deg, var(--blue), #2666d9); border-color:transparent; color:#fff; }
+  .btn.primary:hover{ filter:brightness(1.08); }
+  .btn.ghost{ color:var(--text-dim); }
+
+  /* Sections */
+  section.panel{
+    margin-top:26px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    overflow:hidden;
+    animation: fadeUp .6s .2s ease both;
+  }
+  .panel-head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 18px;
+    cursor:pointer;
+    user-select:none;
+  }
+  .panel-head h2{ font-size:15px; font-weight:800; display:flex; align-items:center; gap:8px; }
+  .panel-head h2 svg{ width:17px; height:17px; color:var(--blue); }
+  .chevron{ width:16px; height:16px; color:var(--text-faint); transition:transform .25s ease; }
+  .panel.open .chevron{ transform:rotate(180deg); }
+  .panel-body{
+    max-height:0;
+    overflow:hidden;
+    transition:max-height .35s ease;
+    border-top:1px solid transparent;
+  }
+  .panel.open .panel-body{ border-top-color:var(--border); }
+  .panel-body-inner{ padding:16px 18px 20px; }
+
+  /* history */
+  .hist-empty{ color:var(--text-faint); font-size:13px; text-align:center; padding:14px 0; }
+  .hist-item{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:10px 12px;
+    border-radius:10px;
+    background:var(--bg-2);
+    border:1px solid var(--border-soft);
+    margin-bottom:8px;
+    font-size:13.5px;
+  }
+  .hist-item:last-child{ margin-bottom:0; }
+  .hist-main{ font-family:'IBM Plex Mono', monospace; color:var(--text); font-weight:600; }
+  .hist-sub{ color:var(--text-faint); font-size:12px; }
+  .hist-clear{
+    display:block; margin-top:10px; margin-inline-start:auto;
+    font-size:12px; color:var(--text-faint); background:none; border:none; cursor:pointer;
+  }
+  .hist-clear:hover{ color:var(--danger); }
+
+  /* price table editor */
+  .table-hint{ font-size:12.5px; color:var(--text-faint); margin-bottom:12px; line-height:1.7; }
+  .table-rows{ display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
+  .table-row{
+    display:grid; grid-template-columns:1fr 1fr auto; gap:8px; align-items:center;
+  }
+  .table-row input{
+    width:100%;
+    background:var(--bg-2);
+    border:1px solid var(--border-soft);
+    color:var(--text);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px;
+    border-radius:9px;
+    padding:9px 10px;
+    outline:none;
+  }
+  .table-row input:focus{ border-color:var(--blue); }
+  .row-del{
+    width:34px; height:34px; border-radius:9px;
+    background:rgba(255,93,108,.08); border:1px solid rgba(255,93,108,.25);
+    color:var(--danger); cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .row-del svg{ width:14px; height:14px; }
+  .row-del:hover{ background:rgba(255,93,108,.16); }
+  .table-add{
+    width:100%; padding:11px; border-radius:10px;
+    border:1px dashed var(--border);
+    background:transparent; color:var(--blue-2);
+    font-family:inherit; font-weight:700; font-size:13.5px;
+    cursor:pointer; margin-bottom:10px;
+  }
+  .table-add:hover{ border-color:var(--blue); background:rgba(61,139,255,.06); }
+  .table-reset{
+    font-size:12px; color:var(--text-faint); background:none; border:none; cursor:pointer;
+  }
+  .table-reset:hover{ color:var(--blue-2); }
+
+  footer{
+    text-align:center; margin-top:30px; font-size:12px; color:var(--text-faint);
+  }
+
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--surface-2); border:1px solid var(--blue); color:var(--text);
+    padding:10px 20px; border-radius:30px; font-size:13px; font-weight:600;
+    opacity:0; pointer-events:none; transition:all .3s ease;
+    box-shadow:0 10px 30px -8px rgba(61,139,255,.5);
+    z-index:50;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  @keyframes fadeDown{ from{opacity:0; transform:translateY(-12px);} to{opacity:1; transform:translateY(0);} }
+  @keyframes fadeUp{ from{opacity:0; transform:translateY(12px);} to{opacity:1; transform:translateY(0);} }
+  @keyframes spin{ from{transform:rotate(0deg);} to{transform:rotate(180deg);} }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo-row">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#7db2ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="4" width="20" height="13" rx="2"></rect>
+          <path d="M8 21h8M12 17v4"></path>
+          <circle cx="12" cy="10.5" r="2.3"></circle>
+        </svg>
+      </div>
+      <h1>سايبر سمارت</h1>
+    </div>
+    <div class="tagline">حاسبة السعر والوقت — تحويل فوري أثناء الكتابة</div>
+  </header>
+
+  <div class="calc-shell">
+    <div class="field" id="priceField">
+      <label><span class="dot"></span> السعر</label>
+      <div class="input-row">
+        <input id="priceInput" type="text" inputmode="decimal" placeholder="0" autocomplete="off">
+        <span class="unit">جنيه</span>
+      </div>
+    </div>
+
+    <div class="sync-node" id="syncNode">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 1l4 4-4 4"></path><path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+        <path d="M7 23l-4-4 4-4"></path><path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+      </svg>
+    </div>
+
+    <div class="field" id="timeField">
+      <label><span class="dot"></span> الوقت</label>
+      <div class="input-row">
+        <input id="timeInput" type="text" inputmode="decimal" placeholder="0" autocomplete="off">
+        <span class="unit">دقيقة</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="result-banner" id="resultBanner">اكتب سعرًا أو وقتًا لبدء الحساب</div>
+
+  <div class="actions">
+    <button class="btn ghost" id="clearBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path></svg>
+      مسح
+    </button>
+    <button class="btn primary" id="copyBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+      نسخ النتيجة
+    </button>
+  </div>
+
+  <section class="panel open" id="historyPanel">
+    <div class="panel-head" data-toggle="historyPanel">
+      <h2>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 3"></path></svg>
+        سجل آخر 10 عمليات
+      </h2>
+      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+    </div>
+    <div class="panel-body">
+      <div class="panel-body-inner">
+        <div id="historyList"><div class="hist-empty">لا يوجد سجل بعد</div></div>
+        <button class="hist-clear" id="clearHistoryBtn">مسح السجل</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="tablePanel">
+    <div class="panel-head" data-toggle="tablePanel">
+      <h2>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18M9 3v18"></path></svg>
+        جدول الأسعار الثابت
+      </h2>
+      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+    </div>
+    <div class="panel-body">
+      <div class="panel-body-inner">
+        <div class="table-hint">أي قيمة موجودة هنا تُعرض كما هي دائمًا بدون حساب. القيم غير الموجودة تُحسب تلقائيًا على أساس: الساعة = 7 جنيه. التعديلات تُحفظ في متصفحك فورًا.</div>
+        <div class="table-rows" id="tableRows"></div>
+        <button class="table-add" id="addRowBtn">+ إضافة قيمة جديدة</button>
+        <button class="table-reset" id="resetTableBtn">استعادة الجدول الافتراضي</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>سايبر سمارت — كل الحسابات تتم محليًا داخل متصفحك</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const RATE_MIN_PER_EGP = 60/7; // minutes per 1 EGP
+  const RATE_EGP_PER_MIN = 7/60; // egp per 1 minute
+  const DEFAULT_TABLE = [
+    {price:1, time:7},
+    {price:3, time:30},
+    {price:5, time:42},
+    {price:7, time:60},
+    {price:10, time:85},
+    {price:15, time:127},
+    {price:20, time:170}
+  ];
+
+  const priceInput = document.getElementById('priceInput');
+  const timeInput = document.getElementById('timeInput');
+  const priceField = document.getElementById('priceField');
+  const timeField = document.getElementById('timeField');
+  const resultBanner = document.getElementById('resultBanner');
+  const syncNode = document.getElementById('syncNode');
+  const toast = document.getElementById('toast');
+  const historyList = document.getElementById('historyList');
+  const tableRows = document.getElementById('tableRows');
+
+  let priceTable = loadTable();
+  let lastResult = null; // {price, time, isTable}
+  let history = loadHistory();
+  let isSyncing = false;
+
+  function loadTable(){
+    try{
+      const raw = localStorage.getItem('cybersmart_table');
+      if(raw){
+        const parsed = JSON.parse(raw);
+        if(Array.isArray(parsed) && parsed.length) return parsed;
+      }
+    }catch(e){}
+    return DEFAULT_TABLE.map(r=>({...r}));
+  }
+  function saveTable(){
+    localStorage.setItem('cybersmart_table', JSON.stringify(priceTable));
+  }
+  function loadHistory(){
+    try{
+      const raw = localStorage.getItem('cybersmart_history');
+      if(raw) return JSON.parse(raw);
+    }catch(e){}
+    return [];
+  }
+  function saveHistory(){
+    localStorage.setItem('cybersmart_history', JSON.stringify(history));
+  }
+
+  function toNumber(str){
+    if(str === undefined || str === null) return null;
+    const cleaned = String(str).trim().replace(/,/g,'.');
+    if(cleaned === '' ) return null;
+    const n = Number(cleaned);
+    if(isNaN(n) || !isFinite(n) || n < 0) return null;
+    return n;
+  }
+
+  function roundClean(n){
+    const r = Math.round(n*100)/100;
+    return r;
+  }
+
+  function findTableByPrice(p){
+    return priceTable.find(r => Math.abs(r.price - p) < 1e-9);
+  }
+  function findTableByTime(t){
+    return priceTable.find(r => Math.abs(r.time - t) < 1e-9);
+  }
+
+  function computeFromPrice(p){
+    const hit = findTableByPrice(p);
+    if(hit) return {price:hit.price, time:hit.time, isTable:true};
+    let time = roundClean(p * RATE_MIN_PER_EGP);
+    const timeHit = findTableByTime(time);
+    if(timeHit) return {price:p, time:timeHit.time, isTable:true};
+    return {price:p, time:time, isTable:false};
+  }
+  function computeFromTime(t){
+    const hit = findTableByTime(t);
+    if(hit) return {price:hit.price, time:hit.time, isTable:true};
+    let price = roundClean(t * RATE_EGP_PER_MIN);
+    const priceHit = findTableByPrice(price);
+    if(priceHit) return {price:priceHit.price, time:t, isTable:true};
+    return {price:price, time:t, isTable:false};
+  }
+
+  function fmtNum(n){
+    if(n === null || n === undefined) return '';
+    const r = Math.round(n*100)/100;
+    if(Number.isInteger(r)) return String(r);
+    return r.toFixed(2).replace(/0+$/,'').replace(/\.$/,'');
+  }
+
+  function prettyTime(minutes){
+    const total = Math.round(minutes);
+    const hours = Math.floor(total/60);
+    const rem = total%60;
+    if(hours === 0) return `${total} دقيقة`;
+    let hourLabel;
+    if(hours === 1) hourLabel = 'ساعة';
+    else if(hours === 2) hourLabel = 'ساعتين';
+    else if(hours <= 10) hourLabel = `${hours} ساعات`;
+    else hourLabel = `${hours} ساعة`;
+
+    if(rem === 0) return hourLabel;
+    if(hours === 1 && rem === 30) return 'ساعة ونصف';
+    return `${hourLabel} و${rem} دقيقة`;
+  }
+
+  function setActive(field){
+    priceField.classList.toggle('active', field==='price');
+    timeField.classList.toggle('active', field==='time');
+  }
+
+  function pulse(){
+    syncNode.classList.remove('spin');
+    void syncNode.offsetWidth;
+    syncNode.classList.add('spin');
+  }
+
+  function updateFromPrice(){
+    if(isSyncing) return;
+    const p = toNumber(priceInput.value);
+    setActive('price');
+    if(p === null){
+      timeInput.value = '';
+      lastResult = null;
+      renderBanner();
+      return;
+    }
+    const res = computeFromPrice(p);
+    isSyncing = true;
+    timeInput.value = fmtNum(res.time);
+    isSyncing = false;
+    lastResult = res;
+    pulse();
+    renderBanner();
+    pushHistory(res);
+  }
+
+  function updateFromTime(){
+    if(isSyncing) return;
+    const t = toNumber(timeInput.value);
+    setActive('time');
+    if(t === null){
+      priceInput.value = '';
+      lastResult = null;
+      renderBanner();
+      return;
+    }
+    const res = computeFromTime(t);
+    isSyncing = true;
+    priceInput.value = fmtNum(res.price);
+    isSyncing = false;
+    lastResult = res;
+    pulse();
+    renderBanner();
+    pushHistory(res);
+  }
+
+  function renderBanner(){
+    if(!lastResult){
+      resultBanner.classList.remove('table-tag');
+      resultBanner.innerHTML = 'اكتب سعرًا أو وقتًا لبدء الحساب';
+      return;
+    }
+    const {price, time, isTable} = lastResult;
+    resultBanner.classList.toggle('table-tag', !!isTable);
+    resultBanner.innerHTML = `<b>${fmtNum(price)} جنيه</b> = <b>${fmtNum(time)} دقيقة</b> &nbsp;•&nbsp; ${prettyTime(time)}`;
+  }
+
+  let historyDebounce = null;
+  function pushHistory(res){
+    clearTimeout(historyDebounce);
+    historyDebounce = setTimeout(()=>{
+      const entry = {price:res.price, time:res.ti
